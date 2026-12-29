@@ -13,9 +13,9 @@ const USERS_URL = 'https://jsonplaceholder.typicode.com/users';
  * so we filter on the client.
  */
 export async function searchUsers(q: string): Promise<User[]> {
-  // TODO: fetch USERS_URL, throw if the response is not ok,
-  //       then filter by name (case-insensitive) using `q`.
-  void USERS_URL;
-  void q;
-  return [];
+  const res = await fetch(USERS_URL);
+  if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+  const users = (await res.json()) as User[];
+  const needle = q.trim().toLowerCase();
+  return users.filter((u) => u.name.toLowerCase().includes(needle));
 }

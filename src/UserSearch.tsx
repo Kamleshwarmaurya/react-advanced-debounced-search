@@ -10,15 +10,34 @@ export default function UserSearch() {
   const [results, setResults] = useState<User[]>([]);
   const [status, setStatus] = useState<Status>('idle');
 
-  // TODO: when `debouncedQuery` changes:
-  //  - if it is empty, clear the results, set status to 'idle' and do NOT call the API
-  //  - otherwise set status to 'loading' and call searchUsers(debouncedQuery)
-  //  - on success store the users and set 'success'; on failure set 'error'
-  //  - ignore stale responses with a cleanup flag (let ignore = false; return () => { ignore = true; })
   useEffect(() => {
-    void searchUsers;
-    void setResults;
-    void setStatus;
+    // Empty query: clear results and skip the API call.
+    if (!debouncedQuery) {
+      setResults([]);
+      setStatus('idle');
+      return;
+    }
+
+    // `ignore` is flipped by the cleanup when a newer query starts,
+    // so a slow, out-of-date response can never overwrite newer results.
+    let ignore = false;
+    setStatus('loading');
+
+    searchUsers(debouncedQuery)
+      .then((users) => {
+        if (ignore) return;
+        setResults(users);
+        setStatus('success');
+      })
+      .catch(() => {
+        if (ignore) return;
+        setResults([]);
+        setStatus('error');
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [debouncedQuery]);
 
   return (

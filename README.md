@@ -4,6 +4,8 @@
 
 Practise a generic `useDebounce` hook, effect cleanup and handling out-of-order API responses.
 
+> You are on the **solution** branch. Switch to `main` for the starter.
+
 ## Open in StackBlitz
 
 - Starter: https://stackblitz.com/github/Kamleshwarmaurya/react-advanced-debounced-search
